@@ -1,0 +1,41 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: staffora-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: staffora_db
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-StafforaRoot@2026}
+    ports:
+      - "3306:3306"
+    volumes:
+      - staffora_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: staffora-app
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8080
+      SPRING_PROFILES_ACTIVE: ""
+      DB_URL: jdbc:mysql://mysql:3306/staffora_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-StafforaRoot@2026}
+      STAFFORA_ADMIN_EMAIL: ${STAFFORA_ADMIN_EMAIL:-admin@gmail.com}
+      STAFFORA_ADMIN_PASSWORD: ${STAFFORA_ADMIN_PASSWORD:-Admin@123}
+      STAFFORA_EMPLOYEE_EMAIL: ${STAFFORA_EMPLOYEE_EMAIL:-employee@gmail.com}
+      STAFFORA_EMPLOYEE_PASSWORD: ${STAFFORA_EMPLOYEE_PASSWORD:-Employee@123}
+      JWT_SECRET: ${JWT_SECRET:-StafforaDockerJwtSecretKeyChangeInProd2026}
+      CORS_ORIGINS: "*"
+    ports:
+      - "8080:8080"
+
+volumes:
+  staffora_mysql_data:
