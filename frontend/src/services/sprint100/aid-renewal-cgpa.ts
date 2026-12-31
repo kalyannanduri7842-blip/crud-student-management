@@ -1,0 +1,17 @@
+/**
+ * Monitors annual financial-aid continuation.
+ */
+export function auditAidRenewalCgpaBatch(readings: readonly number[]) {
+  if (readings.length === 0) return { count: 0, averageValue: 0, withinTarget: false };
+  let sum = 0;
+  for (const r of readings) {
+    if (!Number.isFinite(r) || r < 0) throw new Error('Invalid batch sample for aid_renewal_cgpa');
+    sum += r;
+  }
+  const averageValue = Number((sum / readings.length).toFixed(2));
+  return {
+    count: readings.length,
+    averageValue,
+    withinTarget: averageValue >= 7.0 && averageValue <= 10.0,
+  };
+}
